@@ -1,0 +1,20 @@
+.report-actions #toggle-investment{background:#fff;color:#126f78;border-color:#148b91}
+.report-actions #toggle-investment[aria-expanded=true]{background:#e7f6f5}
+.investment-panel{border-top:4px solid #148b91;padding:24px;margin-bottom:28px}
+.investment-panel .result-heading{flex-wrap:wrap}
+.investment-panel .result-heading>span{color:#536777}
+.investment-conditions{font-size:.875rem;color:#536777;line-height:1.8;margin:14px 0 0}
+.investment-conditions strong{color:#153c60;font-size:1.1rem}
+.investment-final-label{margin:16px 0 8px}
+.investment-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.investment-total{min-width:0;border:1px solid #dae3eb;border-top:4px solid var(--series-color);border-radius:8px;padding:12px;background:#f8fbfd}
+.investment-total>span{display:flex;align-items:center;gap:6px;font-size:.8125rem;color:var(--series-color);font-weight:700;white-space:nowrap}
+.investment-total i{width:16px;border-top:3px solid var(--series-color)}
+.investment-total[data-rate="0"] i{border-top-style:dashed}
+.investment-total strong{display:block;font-size:clamp(1.1rem,2.2vw,1.65rem);line-height:1.6;white-space:nowrap;color:var(--series-color);font-variant-numeric:tabular-nums;margin-top:7px}
+.investment-total small{font-size:.75rem;margin:3px 0 0}
+.investment-chart{display:block;width:100%;height:auto;margin-top:20px;overflow:visible;font-family:inherit;font-variant-numeric:tabular-nums}
+.investment-note{font-size:.75rem;line-height:1.9;color:#536777;margin:12px 0 0}
+.investment-note strong{font-weight:500}
+@media(max-width:760px){.investment-panel{padding:18px 14px}.investment-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.investment-total{padding:10px 8px}.investment-total strong{font-size:clamp(.9rem,3.9vw,1.6rem)}.investment-total>span{font-size:.75rem}.investment-total i{width:10px}.investment-conditions{font-size:.8125rem}}
+@media print{.investment-panel{display:none}}

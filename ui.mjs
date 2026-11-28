@@ -1,7 +1,8 @@
 import {benefitImpacts,benefitSources} from './benefits.mjs';
 import {defaults,healthRates,contributionTypes,activeContributions,contributionLimits,simulate} from './engine.mjs?v=20260919-type-labels';
 import {fieldKeys,initialInputs,storageKeys,loadInputs,saveInputs} from './input-state.mjs';
-import {openReport} from './report.mjs?v=20260919-type-labels';
+import {openReport} from './report.mjs?v=20261128-investment';
+import {investmentMarkup} from './investment.mjs?v=20261128-investment';
 import {rateNotice} from './rate-info.mjs?v=20260918-rates';
 const form=document.querySelector('#inputs'),$=id=>document.getElementById(id);
 const fmt=n=>Number.isFinite(n)?Math.round(n).toLocaleString('ja-JP'):'—',yen=n=>`${fmt(n)}円`;
@@ -96,6 +97,11 @@ function updateInputs(event){
  render();persistCurrent();
 }
 function afterLabel(x){return x.type==='am'?'マッチング拠出あり':x.type==='a'?'Aタイプ（会社拠出のみ）':'選択制拠出あり';}
+function renderInvestment(){
+ if($('investment-panel').hidden)return;
+ const x=read(),r=simulate(x);
+ $('investment-content').innerHTML=r.errors.length?'<p class="investment-note" role="status">入力エラーを修正すると、運用シミュレーションを表示できます。</p>':investmentMarkup({monthlyContribution:r.monthlyContribution,age:x.age,endAge:x.endAge},{width:$('investment-content').getBoundingClientRect().width});
+}
 function render(){
  const rateOpen=$('rate-edition').querySelector('details')?.open;
  $('rate-edition').innerHTML=rateNotice({health:form.elements.health.value});
@@ -115,6 +121,7 @@ function render(){
  const r=simulate(x);$('error').hidden=!r.errors.length;$('valid-results').hidden=!!r.errors.length;
  $('export-report').disabled=!!r.errors.length;
  $('report-status').textContent=r.errors.length?'入力エラーを修正すると出力できます。':'';
+ renderInvestment();
  if(r.errors.length){$('mobile-savings').textContent='入力を確認';$('error').textContent=r.errors.join(' ');$('rate-description').textContent='入力内容を確認してください。';return;}
  const rr=r.after.social.rates;
  $('rate-description').textContent=`本人負担率：健康保険 ${(rr.healthRate*100).toFixed(3)}％／介護 ${(rr.careRate*100).toFixed(3)}％／支援金 ${(rr.supportRate*100).toFixed(3)}％／厚生年金 9.150％。`;
@@ -162,6 +169,14 @@ form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('reset',e=>{e.preventDefault();confirmDefault('reset')});
 $('save-default').addEventListener('click',()=>confirmDefault('save'));
 $('export-report').addEventListener('click',()=>{try{openReport(read());$('report-status').textContent='別画面にA4・2ページの出力イメージを開きました。「PDFに保存・印刷」から保存先を指定してください。';}catch(error){$('report-status').textContent=error.message;}});
+$('toggle-investment').addEventListener('click',()=>{
+ const panel=$('investment-panel'),button=$('toggle-investment');
+ panel.hidden=!panel.hidden;
+ button.setAttribute('aria-expanded',String(!panel.hidden));
+ button.textContent=panel.hidden?'運用シミュレーションのグラフを表示':'運用シミュレーションのグラフを閉じる';
+ renderInvestment();
+});
+window.addEventListener('resize',renderInvestment);
 $('contribution-slider').addEventListener('input',e=>{form.elements.personal.value=e.target.value;form.elements.matching.value=e.target.value;});
 presetDescription();
 configureFixedDisplay();
