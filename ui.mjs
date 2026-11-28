@@ -1,7 +1,7 @@
 import {benefitImpacts,benefitSources} from './benefits.mjs';
 import {defaults,healthRates,contributionTypes,activeContributions,contributionLimits,simulate} from './engine.mjs?v=20260919-type-labels';
 import {fieldKeys,initialInputs,storageKeys,loadInputs,saveInputs} from './input-state.mjs';
-import {openReport} from './report.mjs?v=20261128-investment';
+import {openReport} from './report.mjs?v=20261128-print-return';
 import {investmentMarkup} from './investment.mjs?v=20261128-investment';
 import {rateNotice} from './rate-info.mjs?v=20260918-rates';
 const form=document.querySelector('#inputs'),$=id=>document.getElementById(id);
@@ -168,7 +168,7 @@ form.addEventListener('input',updateInputs);form.addEventListener('change',updat
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('reset',e=>{e.preventDefault();confirmDefault('reset')});
 $('save-default').addEventListener('click',()=>confirmDefault('save'));
-$('export-report').addEventListener('click',()=>{try{openReport(read());$('report-status').textContent='別画面にA4・2ページの出力イメージを開きました。「PDFに保存・印刷」から保存先を指定してください。';}catch(error){$('report-status').textContent=error.message;}});
+$('export-report').addEventListener('click',()=>{try{openReport(read());$('report-status').textContent='A4・2ページのプレビューを開きました。上部の「シミュレーションに戻る」で入力画面へ戻れます。';}catch(error){$('report-status').textContent=error.message;}});
 $('toggle-investment').addEventListener('click',()=>{
  const panel=$('investment-panel'),button=$('toggle-investment');
  panel.hidden=!panel.hidden;
