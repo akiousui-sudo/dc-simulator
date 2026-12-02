@@ -1,3 +1,4 @@
+import {renderReportPdf} from './pdf-export.mjs?v=20261202-ios-pdf';
 import {activeContributions,simulate,plans,contributionTypes,modelVersion} from './engine.mjs?v=20260919-type-labels';
 import {benefitImpacts} from './benefits.mjs';
 import {rateNotice} from './rate-info.mjs?v=20260918-rates';
@@ -37,7 +38,7 @@ export function buildReport(input,{date=new Date()}={}){
  const impacts=benefitImpacts(x,before,a);
  const benefitRows=impacts.map(v=>`<tr><th scope="row">${v.title}</th>${v.unavailable?`<td colspan="3" class="unavailable">${escape(v.unavailable)}</td>`:`<td class="daily-cell">${v.daily.map(d=>`${v.daily.length>1?`<small>${escape(d.label.replace('・1日換算',''))}</small>`:''}<strong>${daily(d.loss)}／日</strong>`).join('<br>')}</td><td>${escape(v.period)}</td><td>${yen(v.loss)}</td>`}</tr>`).join('');
  return `<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>企業型DC・個人シミュレーションアプリ_${date.getFullYear()}${String(date.getMonth()+1).padStart(2,'0')}${String(date.getDate()).padStart(2,'0')}</title><style>${reportCss}</style></head><body>
-<nav class="print-toolbar" aria-label="PDF出力"><button type="button" onclick="window.print()">PDFに保存・印刷</button><div class="print-guide"><strong>A4・縦・2ページ</strong><p>PC：印刷画面の送信先で「PDFに保存」を選び、保存先フォルダーを指定します。用紙A4・倍率100％・ヘッダーとフッターOFFを推奨します。</p><details><summary>iPhone・iPad：PDF保存・メール送信の手順</summary><ol><li>上の「PDFに保存・印刷」を押します。</li><li>iOSの印刷画面で共有ボタン（四角から上向き矢印）があれば押します。見当たらない場合は、下にあるページの小さなプレビューを2本指で広げ、PDFを開いてから共有ボタンを押します。</li><li>保存する場合は共有メニューを上にスワイプして「“ファイル”に保存」を探します。メールで送る場合は「メール」を選び、PDFの添付を確認して宛先を指定します。</li></ol><p>表示される項目はiOS・ブラウザー・設定済みのメールアプリによって異なります。PDFを表示する前の共有では、PDFではなくWebページのリンクが共有される場合があります。</p><p>共有や保存が出ない場合は、OSの印刷画面を「キャンセル」等で閉じてください。LINE内やホーム画面のアプリでうまく動かないときはSafariで開き直し、条件を確認してから出力してください。Safariとアプリ内では保存済みの入力が共有されない場合があります。</p><p><a href="https://support.apple.com/ja-jp/guide/iphone/ipha9ed5131c/ios" target="_blank" rel="noopener noreferrer">Apple：PDFの保存</a> ／ <a href="https://support.apple.com/ja-jp/guide/iphone/iph8bc74cdbb/ios" target="_blank" rel="noopener noreferrer">Apple：PDFの共有</a></p></details><p>このレポートは開いた時点の入力内容です。戻るには上部の「シミュレーションに戻る」を押してください。OSの印刷画面を開いている間は、先に「キャンセル」等で閉じてください。</p></div></nav>
+<nav class="print-toolbar" aria-label="PDF出力"><div class="print-guide"><strong>A4・縦・2ページ</strong><p>上部の「PDFを保存・共有」から、作成したPDFを端末に保存したり、メールで送ったりできます。「PDFを保存」はダウンロード用、「PDFを開く」はPDFの表示用です。パソコンでは「PCで印刷」も使えます。</p><details><summary>iPhone・iPad：PDF保存・メール送信・印刷の手順</summary><ol><li>「PDFの準備ができました」と表示されたら、上部の「PDFを保存・共有」を押します。</li><li>保存する場合は共有メニューから「“ファイル”に保存」を、印刷する場合は「プリント」を選びます。見えない項目は、メニューを上にスワイプして探してください。</li><li>メールで送る場合は「メール」等を選び、PDFの添付を確認して宛先を指定します。</li></ol><p>表示される項目はiOS・ブラウザー・設定済みアプリによって異なります。共有ボタンが表示されない場合は「PDFを保存」または「PDFを開く」をお試しください。印刷は、開いたPDFの共有メニューから行うこともできます。</p><p>iOS 27のホーム画面アプリでブラウザーの印刷機能が反応しない問題に対応し、PDFを端末内で直接作成します。入力内容をPDF変換サーバーへ送信することはありません。</p><p><a href="https://support.apple.com/ja-jp/guide/iphone/ipha9ed5131c/ios" target="_blank" rel="noopener noreferrer">Apple：PDFの保存</a> ／ <a href="https://support.apple.com/ja-jp/guide/iphone/iph8bc74cdbb/ios" target="_blank" rel="noopener noreferrer">Apple：PDFの共有</a></p></details><p>このレポートは開いた時点の入力内容です。戻るには上部の「シミュレーションに戻る」を押してください。OSの共有・印刷画面は、先に「キャンセル」等で閉じてください。</p></div></nav>
 <main>
 <section class="sheet" aria-label="1ページ目 メリット">
 ${header(1,'給与と積立の変化')}
@@ -80,14 +81,63 @@ export function openReport(input){
  const dialog=document.createElement('dialog');dialog.id='report-preview';dialog.className='report-preview';dialog.setAttribute('aria-label','印刷レポートのプレビュー');
  const bar=document.createElement('div');bar.className='report-preview-bar';
  const close=document.createElement('button');close.type='button';close.id='close-report-preview';close.textContent='← シミュレーションに戻る';close.autofocus=true;
- const label=document.createElement('span');label.textContent='印刷レポート・A4／2ページ';
- bar.append(close,label);
+ const button=(id,text)=>{const b=document.createElement('button');b.type='button';b.id=id;b.textContent=text;b.disabled=true;return b;};
+ const share=button('share-report-pdf','PDFを保存・共有');
+ const download=button('download-report-pdf','PDFを保存');
+ const open=document.createElement('a');open.id='open-report-pdf';open.textContent='PDFを開く';open.target='_blank';open.rel='noopener noreferrer';open.hidden=true;
+ const print=button('print-report','PCで印刷');
+ const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ print.hidden=appleMobile;
+ const retry=button('retry-report-pdf','PDF作成を再試行');retry.hidden=true;
+ const status=document.createElement('p');status.id='report-pdf-status';status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.textContent='レポートを読み込んでいます…';
+ bar.append(close,share,download,open,print,retry,status);
  const frame=document.createElement('iframe');frame.id='report-preview-frame';frame.title='A4レポートプレビュー';frame.srcdoc=html;
  dialog.append(bar,frame);document.body.append(dialog);
+ let pdfFile=null,pdfUrl=null,closed=false,generating=false;
+ const message=text=>{if(!closed)status.textContent=text;};
+ const disposeUrl=()=>{if(pdfUrl){URL.revokeObjectURL(pdfUrl);pdfUrl=null;}};
+ const fileSharingSupported=()=>{try{return typeof navigator.share==='function'&&typeof navigator.canShare==='function'&&navigator.canShare({files:[pdfFile]});}catch{return false;}};
+ async function prepare(){
+  if(generating||closed)return;
+  generating=true;pdfFile=null;disposeUrl();share.disabled=true;download.disabled=true;open.hidden=true;retry.hidden=true;
+  try{
+   const file=await renderReportPdf(frame.contentDocument,{onProgress:message,isActive:()=>!closed});
+   if(closed)return;
+   pdfFile=file;pdfUrl=URL.createObjectURL(file);open.href=pdfUrl;open.hidden=false;
+   share.hidden=!fileSharingSupported();share.disabled=false;download.disabled=false;
+   message(share.hidden?'PDFの準備ができました。「PDFを保存」または「PDFを開く」を選んでください。':'PDFの準備ができました。「PDFを保存・共有」で保存・メール送信・印刷を選べます。');
+  }catch(error){if(!closed){message(error.message+' 「PDF作成を再試行」を押してください。');retry.hidden=false;retry.disabled=false;}}
+  finally{generating=false;}
+ }
+ share.addEventListener('click',async()=>{
+  if(!pdfFile||closed)return;
+  share.disabled=true;
+  try{
+   // The ready File is passed directly from this click, preserving user activation.
+   await navigator.share({files:[pdfFile],title:'企業型DC・個人シミュレーションアプリのレポート'});
+   message('共有画面を閉じました。必要に応じて、もう一度保存・共有できます。');
+  }catch(error){message(error.name==='AbortError'?'共有をキャンセルしました。必要に応じて、もう一度お試しください。':'共有画面を開けませんでした。「PDFを保存」または「PDFを開く」をお試しください。');}
+  finally{if(!closed)share.disabled=false;}
+ });
+ download.addEventListener('click',()=>{
+  if(!pdfFile||!pdfUrl)return;
+  const a=document.createElement('a');a.href=pdfUrl;a.download=pdfFile.name;document.body.append(a);a.click();a.remove();
+  message('PDFの保存を開きました。画面の案内に従って保存してください。iPhoneでは「PDFを保存・共有」から「“ファイル”に保存」も選べます。');
+ });
+ print.addEventListener('click',()=>{frame.contentWindow.focus();frame.contentWindow.print();});
+ retry.addEventListener('click',prepare);
  close.addEventListener('click',()=>dialog.close());
  // Escape also closes when keyboard focus is inside the report frame.
- frame.addEventListener('load',()=>frame.contentDocument?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close();}}));
+ frame.addEventListener('load',()=>{
+  if(closed)return;
+  print.disabled=false;
+  frame.contentDocument?.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dialog.close();}});
+  prepare();
+ },{once:true});
  dialog.addEventListener('close',()=>{
+  closed=true;
+  // An opened/downloaded PDF may still be loading when the preview closes.
+  if(pdfUrl){const url=pdfUrl;setTimeout(()=>URL.revokeObjectURL(url),60000);pdfUrl=null;}
   dialog.remove();document.body.style.overflow=overflowBefore;
   if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
   window.scrollTo(scrollBefore);
@@ -101,7 +151,9 @@ const previewCss=`
 .report-preview[open]{display:flex;flex-direction:column}.report-preview::backdrop{background:#172e4370}
 .report-preview-bar{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));background:#fff;border-bottom:1px solid #c9d6df;font:14px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI','Yu Gothic',sans-serif}
 .report-preview-bar button{min-height:44px;border:1px solid #126f78;border-radius:7px;padding:9px 14px;background:#126f78;color:#fff;font:inherit;font-weight:600;cursor:pointer}.report-preview-bar button:focus-visible{outline:3px solid #2563bb;outline-offset:3px}.report-preview-bar span{font-size:12px;color:#536777}
+.report-preview-bar button:disabled{opacity:.55;cursor:wait}.report-preview-bar a{display:inline-block;min-height:44px;box-sizing:border-box;padding:9px 14px;border:1px solid #126f78;border-radius:7px;color:#126f78;text-decoration:none;font:inherit}.report-preview-bar p{width:100%;margin:0;color:#536777;font-size:12px;line-height:1.7}.report-preview-bar #close-report-preview{background:#fff;color:#126f78}
 .report-preview iframe{display:block;border:0;width:100%;flex:1;min-height:0;background:#e9edf1;padding-bottom:env(safe-area-inset-bottom)}
+.report-preview-bar [hidden]{display:none}
 @media print{body:has(.report-preview[open])>.report-preview{display:none}}
 `;
 
