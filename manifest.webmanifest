@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "企業型DC シミュレーション",
-  "short_name": "企業型DC",
+  "name": "企業型DC・個人シミュレーションアプリ",
+  "short_name": "企業型DC・個人",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
@@ -9,8 +9,24 @@
   "theme_color": "#153c60",
   "background_color": "#f4f7fb",
   "icons": [
-    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "./icon-192.png?v=20261202-personal",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png?v=20261202-personal",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png?v=20261202-personal",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "description": "個人向けに、企業型DCの掛金・税金・社会保険料・年金と運用シミュレーションを比較するアプリです。"
 }
