@@ -20,8 +20,8 @@ export function buildReport(input,{date=new Date()}={}){
  const employment={general:'一般',special:'農林水産・清酒製造・建設',none:'対象外'}[x.employment];
  const headline=r.savings>=0?'税金・社会保険料の負担軽減':'税金・社会保険料の負担増';
  const sourceLinks=[['厚生労働省・DC制度','https://www.mhlw.go.jp/stf/nenkin_shikumi_015.html'],['国税庁・所得税','https://www.nta.go.jp/publication/pamph/koho/kurashi/html/02_1.htm'],['協会けんぽ・料率','https://www.kyoukaikenpo.or.jp/about/business/insurance_rate/rate_prefectures/r08/'],['日本年金機構・報酬比例部分','https://www.nenkin.go.jp/service/yougo/hagyo/hoshuhirei.html'],['厚生労働省・令和6年簡易生命表','https://www.mhlw.go.jp/toukei/saikin/hw/life/life24/dl/life24-02.pdf'],['厚生労働省・給付上限','https://www.mhlw.go.jp/content/001728499.pdf']];
- const header=(n,title)=>`<header><div><p class="overline">FP-BITS　企業型DC・個人シミュレーションアプリ</p><h1>${title}</h1></div><div class="doc-meta">試用版・概算<br>作成日 ${escape(stamp)}<br>${n} / 2</div></header>`;
- const footer=n=>`<footer><span>${escape(plans[x.plan].name)} ／ ${escape(name)}　・　計算モデル ${modelVersion}</span><span>fp-bits.com/dc-simulator/　　${n} / 2</span></footer>`;
+ const header=(n,title)=>`<header><div><p class="overline">企業型DC・個人シミュレーションアプリ</p><h1>${title}</h1></div><div class="doc-meta">試用版・概算<br>作成日 ${escape(stamp)}<br>${n} / 2</div></header>`;
+ const footer=n=>`<footer><span>${escape(plans[x.plan].name)} ／ ${escape(name)}　・　計算モデル ${modelVersion}</span><span>${n} / 2</span></footer>`;
  const payroll=[
   row('課税月給',x.salary,x.salary-x.personal),
   row('賞与（月平均）',(x.bonus1+x.bonus2)/12,(x.bonus1+x.bonus2)/12),

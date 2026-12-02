@@ -1,7 +1,7 @@
 import {benefitImpacts,benefitSources} from './benefits.mjs';
 import {defaults,healthRates,contributionTypes,activeContributions,contributionLimits,simulate} from './engine.mjs?v=20260919-type-labels';
 import {fieldKeys,initialInputs,storageKeys,loadInputs,saveInputs} from './input-state.mjs';
-import {openReport} from './report.mjs?v=20261202-personal';
+import {openReport} from './report.mjs?v=20261202-no-brand';
 import {investmentMarkup} from './investment.mjs?v=20261128-investment';
 import {rateNotice} from './rate-info.mjs?v=20260918-rates';
 const form=document.querySelector('#inputs'),$=id=>document.getElementById(id);
